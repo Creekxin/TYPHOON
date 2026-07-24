@@ -1,0 +1,65 @@
+# =============================================================================
+# Typhoon Sim — Default Configuration
+# =============================================================================
+
+simulation:
+  dt: 0.1                # Time step (s)
+  max_frames: 200        # Max simulation frames
+  world_bounds: [-5, 25, -5, 25]  # [xmin, xmax, ymin, ymax]
+
+# ---------------------------------------------------------------------------
+# Ship model (two-stage nonlinear Norrbin-type kinematics)
+# ---------------------------------------------------------------------------
+ship:
+  initial:
+    x: 0.0
+    "y": 0.0
+    yaw: 1.5708           # pi/2, heading north
+    speed: 0.0
+    angular_vel: 0.0
+  constraints:
+    max_speed: 3.0        # m/s (increased for wider prediction horizon)
+    min_speed: 0.1
+    max_angular_vel: 0.5236   # pi/6 rad/s
+    max_accel: 0.2        # m/s^2
+    max_angular_accel: 0.2618  # pi/12 rad/s^2
+
+# ---------------------------------------------------------------------------
+# Typhoon (Gaussian risk-field model)
+# ---------------------------------------------------------------------------
+typhoon:
+  initial:
+    x: 8.0
+    "y": 8.0
+    velocity: [0.01, 0.01]   # [vx, vy] per-frame (visible motion, ~2u over simulation)
+    radius: 3.0               # σ of the Gaussian risk field
+  risk_radius_factor: 1.0     # danger-zone = factor * radius
+
+# ---------------------------------------------------------------------------
+# Target
+# ---------------------------------------------------------------------------
+target: [18.0, 18.0]
+
+# ---------------------------------------------------------------------------
+# Planner parameters
+# ---------------------------------------------------------------------------
+planners:
+  dwa:
+    v_samples: 8
+    w_samples: 12
+    predict_steps: 20
+    max_speed: 3.0
+    max_angular_vel: 0.5236
+    safe_weights: [4.0, 1.0, 0.5, 2.0]
+    normal_weights: [0.5, 0.3, 0.5, 30.0]
+    danger_threshold: 1.0
+
+  apf:
+    k_att: 2.0
+    k_rep: 500.0
+    d0: 10.0
+    step_size: 0.25
+    max_steps: 50
+
+  hybrid:
+    transition_dist: 10.0     # switch to DWA earlier, before danger zone
